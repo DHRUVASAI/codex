@@ -1,0 +1,45 @@
+{
+  "app": {
+    "name": "TradeGuard",
+    "demo_mode": true,
+    "segment": "equity_intraday",
+    "exchange": "NSE",
+    "poll_interval_ms": 1000,
+    "cooldown_seconds": 30,
+    "lock_mode": "minimize_target_window",
+    "target_window_title": "TradeGuard Demo Broker",
+    "simulator_path": "Simulator/demo_broker.html",
+    "audit_path": "Data/trade_audit.csv"
+  },
+  "guardrails": {
+    "max_daily_net_loss_inr": 2000.0,
+    "max_completed_trades_per_day": 12,
+    "velocity_window_minutes": 10,
+    "max_completed_trades_in_velocity_window": 5,
+    "max_drawdown_from_peak_inr": 1500.0
+  },
+  "fees": {
+    "basis": "Configured demo assumptions for NSE equity intraday; verify against the actual broker and exchange before live use.",
+    "brokerage_rate": 0.0003,
+    "brokerage_cap_per_executed_order_inr": 20.0,
+    "stt_sell_rate": 0.00025,
+    "transaction_charge_rate": 0.0000307,
+    "sebi_rate_per_crore_inr": 10.0,
+    "stamp_buy_rate": 0.00003,
+    "gst_rate": 0.18,
+    "stt_rounding": "nearest_rupee",
+    "currency_rounding_decimals": 2
+  },
+  "selectors": {
+    "strategy": "css_id",
+    "document_title": "TradeGuard Demo Broker",
+    "realized_pnl": "#realized-pnl",
+    "unrealized_pnl": "#unrealized-pnl",
+    "buy_turnover": "#buy-turnover",
+    "sell_turnover": "#sell-turnover",
+    "completed_trades": "#completed-trades",
+    "executed_orders": "#executed-orders",
+    "trade_tape": "#trade-tape",
+    "market_status": "#market-status"
+  }
+}

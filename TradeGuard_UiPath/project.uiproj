@@ -1,0 +1,6 @@
+{
+  "Name": "TradeGuard_UiPath",
+  "ProjectType": "Process",
+  "Description": "Project",
+  "MainFile": "Main.xaml"
+}

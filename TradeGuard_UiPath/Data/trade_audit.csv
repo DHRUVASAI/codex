@@ -1,0 +1,1 @@
+timestamp_local,session_id,rule_id,rule_name,net_pnl_inr,total_charges_inr,completed_trades,trades_in_window,drawdown_inr,cooldown_seconds,action,demo_mode

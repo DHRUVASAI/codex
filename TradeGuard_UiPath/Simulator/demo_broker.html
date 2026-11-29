@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>TradeGuard Demo Broker</title>
+  <style>
+    :root{font-family:Inter,"Segoe UI",sans-serif;color:#e8edf5;background:#0b1018;font-synthesis:none;text-rendering:optimizeLegibility;--panel:#111a27;--line:#263346;--muted:#8c9bb0;--green:#42d392;--red:#ff647c;--blue:#78aaff;--amber:#f6c66b}
+    *{box-sizing:border-box}body{margin:0;min-width:360px;background:radial-gradient(ellipse at 50% -20%,#172940 0,transparent 60%),#0b1018}button{font:inherit;color:inherit}
+    .shell{max-width:1220px;margin:auto;padding:28px 24px 42px}.top{display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding-bottom:22px}
+    .brand{display:flex;align-items:center;gap:12px}.mark{width:38px;height:38px;border-radius:12px;background:#162c3a;display:grid;place-items:center;color:var(--green);font-weight:800;border:1px solid #285348}.brand h1{font-size:17px;margin:0;letter-spacing:.02em}.brand p{margin:4px 0 0;color:var(--muted);font-size:12px}
+    .status{display:flex;align-items:center;gap:9px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#111a27;color:var(--muted);font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #42d39288}
+    .ticker{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:1px;margin:22px 0;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}.tick{background:var(--panel);padding:16px 18px}.label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.value{font-size:19px;font-weight:650;margin-top:8px;font-variant-numeric:tabular-nums}.change{color:var(--green);font-size:12px;margin-left:8px}
+    .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.card{background:linear-gradient(145deg,#121c2a,#101722);border:1px solid var(--line);border-radius:16px;padding:20px}.card h2{font-size:14px;margin:0 0 18px;color:#dce5f1;font-weight:600}.pnl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.metric{padding:16px;border:1px solid #253246;background:#0e1621;border-radius:12px}.metric .value{font-size:23px}.positive{color:var(--green)}.negative{color:var(--red)}.neutral{color:#e8edf5}
+    .riskrow{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #202c3c;font-size:13px}.riskrow:last-child{border:0}.riskrow span:first-child{color:var(--muted)}.riskrow strong{font-variant-numeric:tabular-nums;font-weight:600}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.controls button{border:1px solid #32435b;background:#172336;padding:10px 13px;border-radius:10px;cursor:pointer;font-size:12px;transition:.15s}.controls button:hover{border-color:#6684b3;transform:translateY(-1px)}.controls button:disabled{opacity:.4;cursor:not-allowed;transform:none}.controls .profit{border-color:#276247;background:#10291f;color:#9ce8c4}.controls .loss{border-color:#603141;background:#2a1720;color:#ff9aaa}.controls .burst{border-color:#65502d;background:#292316;color:#f6d88c}.controls .reset{color:#bdc9d9}
+    .foot{display:flex;justify-content:space-between;gap:12px;margin-top:18px;color:#728198;font-size:11px}.tag{color:#aac5f2}.tape{max-height:130px;overflow:auto;margin:12px 0 0;padding:0;list-style:none;color:#c4cfdd;font-size:12px;font-variant-numeric:tabular-nums}.tape li{padding:5px 8px;border-bottom:1px solid #202c3c}
+    @media(max-width:760px){.shell{padding:20px 14px}.ticker{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.top{align-items:flex-start}.pnl-grid{gap:9px}.metric{padding:13px}.metric .value{font-size:19px}}
+  </style>
+</head>
+<body>
+  <main class="shell" id="tradeguard-simulator" data-testid="tradeguard-simulator">
+    <header class="top">
+      <div class="brand"><div class="mark">TG</div><div><h1>TradeGuard <span style="color:#7f91a8;font-weight:400">/ Demo Broker</span></h1><p>Offline deterministic trading screen for automation rehearsal</p></div></div>
+      <div class="status" id="market-status" aria-label="Market status"><span class="dot"></span><span>SIMULATOR · MARKET OPEN</span></div>
+    </header>
+    <section class="ticker" aria-label="Instrument summary">
+      <div class="tick"><div class="label">Instrument</div><div class="value">NIFTY 50 <span style="font-size:12px;color:var(--muted);font-weight:400">NSE · EQ</span></div></div>
+      <div class="tick"><div class="label">Last price</div><div class="value">24,815.40 <span class="change">+0.42%</span></div></div>
+      <div class="tick"><div class="label">Session</div><div class="value" style="font-size:15px">DEMO-2026-01</div></div>
+      <div class="tick"><div class="label">Automation link</div><div class="value positive" id="guardrail-status">READY</div></div>
+    </section>
+    <section class="grid">
+      <article class="card">
+        <h2>Today's performance <span style="color:var(--muted);font-weight:400">· fee adjusted</span></h2>
+        <div class="pnl-grid">
+          <div class="metric"><div class="label">Gross realized P&amp;L</div><div class="value neutral" id="realized-pnl" data-value="0">₹0.00</div></div>
+          <div class="metric"><div class="label">Open P&amp;L</div><div class="value neutral" id="unrealized-pnl" data-value="0">₹0.00</div></div>
+          <div class="metric"><div class="label">Estimated fees &amp; taxes</div><div class="value neutral" id="fees-estimate" data-value="0">₹0.00</div></div>
+          <div class="metric"><div class="label">Net P&amp;L after charges</div><div class="value positive" id="net-pnl" data-value="0">₹0.00</div></div>
+        </div>
+        <div class="controls" aria-label="Deterministic simulator controls">
+          <button class="profit" id="add-profitable-trade" type="button">＋ Profitable round trip</button>
+          <button class="loss" id="add-loss-trade" type="button">－ Losing round trip</button>
+          <button class="burst" id="add-revenge-burst" type="button">⚡ Revenge burst ×5</button>
+          <button class="loss" id="seed-loss-sample" type="button">Load daily-loss sample</button>
+          <button class="burst" id="seed-count-sample" type="button">Load trade-count sample</button>
+          <button class="reset" id="seed-peak-sample" type="button">Load peak sample</button>
+          <button class="reset" id="choose-config" type="button">Load Data/config.json</button>
+          <button class="reset" id="reset-simulator" type="button">Reset scenario</button>
+          <button class="reset" id="download-audit" type="button">Download audit CSV</button>
+          <input id="config-file" type="file" accept="application/json,.json" hidden>
+        </div>
+      </article>
+      <article class="card">
+        <h2>Trading activity</h2>
+        <div class="riskrow"><span>Buy turnover</span><strong id="buy-turnover" data-value="0">₹0.00</strong></div>
+        <div class="riskrow"><span>Sell turnover</span><strong id="sell-turnover" data-value="0">₹0.00</strong></div>
+        <div class="riskrow"><span>Completed trades today</span><strong id="completed-trades" data-value="0">0</strong></div>
+        <div class="riskrow"><span>Executed orders today</span><strong id="executed-orders" data-value="0">0</strong></div>
+        <div class="riskrow"><span>Session ID</span><strong id="session-id">DEMO-2026-01</strong></div>
+        <div class="riskrow"><span>Trades in last 10 min</span><strong id="trades-in-window" data-value="0">0</strong></div>
+        <div class="riskrow"><span>Current drawdown from net peak</span><strong id="current-drawdown" data-value="0">₹0.00</strong></div>
+        <div class="label" style="margin-top:14px">Recent completed trades · local time</div>
+        <ol class="tape" id="trade-tape" aria-label="Recent completed trades"></ol>
+      </article>
+    </section>
+    <footer class="foot"><span>Demo only · no orders are sent · <span class="tag">DOM IDs are stable for UiPath Get Text</span> · <span id="config-state">Built-in demo config</span></span><span id="clock">--:--:--</span></footer>
+  </main>
+  <div class="lock" id="cooldown-lock" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+    <div class="lockbox"><div class="lockicon">◈</div><h2 id="lock-title">TradeGuard cooldown active</h2><p id="lock-reason">A configured guardrail was breached.</p><div class="countdown" id="cooldown-countdown">02:00</div><p>Demo controls are disabled until the cooldown expires.</p><div class="unlock-note">DEMO SIMULATOR ONLY · NO LIVE BROKER CONNECTION</div></div>
+  </div>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const fmt = (n) => '₹' + Number(n).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+      const cfg = { brokerageRate:.0003, brokerageCap:20, sttSellRate:.00025, transactionRate:.0000307, sebiRate:10/10000000, stampBuyRate:.00003, gstRate:.18, maxLoss:2000, maxTrades:12, velocityCount:5, velocityMinutes:10, maxDrawdown:1500, cooldownSeconds:30 };
+      const initial = { realized:0, unrealized:0, buy:0, sell:0, completed:0, orders:0, tape:[] };
+      let state = structuredClone(initial), peakNet = 0, lockedUntil = 0, ticker = null, audit = [];
+      function money(id, n) { $(id).dataset.value = String(n); $(id).textContent = fmt(n); }
+      function feeMath() {
+        const orders = state.orders, avgBuy = orders ? state.buy / (orders / 2) : 0, avgSell = orders ? state.sell / (orders / 2) : 0;
+        const brokerage = state.completed * (Math.min(avgBuy * cfg.brokerageRate,cfg.brokerageCap) + Math.min(avgSell * cfg.brokerageRate,cfg.brokerageCap));
+        const exchange = (state.buy + state.sell) * cfg.transactionRate, sebi = (state.buy + state.sell) * cfg.sebiRate;
+        const stt = Math.round(state.sell * cfg.sttSellRate), stamp = state.buy * cfg.stampBuyRate, gst = (brokerage + exchange + sebi) * cfg.gstRate;
+        return {total:brokerage + exchange + sebi + stt + stamp + gst, brokerage, exchange, sebi, stt, stamp, gst};
+      }
+      function recentTrades() { const cutoff=Date.now()-cfg.velocityMinutes*60000; return state.tape.filter(t=>t>=cutoff).length; }
+      function trip(rule, detail) {
+        if (lockedUntil>Date.now()) return;
+        lockedUntil=Date.now()+cfg.cooldownSeconds*1000; $('guardrail-status').textContent='COOLDOWN'; $('guardrail-status').className='value negative';
+        $('lock-reason').textContent=rule+': '+detail; $('cooldown-lock').classList.add('active');
+        document.querySelectorAll('.controls button').forEach(b=>b.disabled=true);
+        audit.push({timestamp_local:new Date().toISOString(),session_id:'DEMO-2026-01',rule_id:rule,rule_name:detail,net_pnl_inr:(state.realized+state.unrealized-feeMath().total).toFixed(2),total_charges_inr:feeMath().total.toFixed(2),completed_trades:state.completed,trades_in_window:recentTrades(),drawdown_inr:Math.max(0,peakNet-(state.realized+state.unrealized-feeMath().total)).toFixed(2),cooldown_seconds:cfg.cooldownSeconds,action:'DEMO_LOCK',demo_mode:true});
+        clearInterval(ticker); ticker=setInterval(()=>{const left=Math.max(0,Math.ceil((lockedUntil-Date.now())/1000)); $('cooldown-countdown').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0'); if(!left){clearInterval(ticker);ticker=null;$('cooldown-lock').classList.remove('active');$('guardrail-status').textContent='READY';$('guardrail-status').className='value positive';document.querySelectorAll('.controls button').forEach(b=>b.disabled=false);}},250);
+      }
+      function render() {
+        const fees=feeMath(), net=state.realized+state.unrealized-fees.total;
+        peakNet=Math.max(peakNet,net); const drawdown=Math.max(0,peakNet-net), velocity=recentTrades();
+        money('realized-pnl', state.realized); money('unrealized-pnl', state.unrealized); money('fees-estimate',fees.total); money('net-pnl',net);
+        $('net-pnl').className='value '+(net<0?'negative':'positive');
+        money('buy-turnover', state.buy); money('sell-turnover', state.sell);
+        $('completed-trades').dataset.value = String(state.completed); $('completed-trades').textContent = String(state.completed);
+        $('executed-orders').dataset.value = String(state.orders); $('executed-orders').textContent = String(state.orders);
+        $('trades-in-window').dataset.value=String(velocity); $('trades-in-window').textContent=String(velocity); money('current-drawdown',drawdown);
+        $('trade-tape').replaceChildren(...state.tape.slice().reverse().map(t => { const li=document.createElement('li'); li.textContent=new Date(t).toISOString(); return li; }));
+        if(net<=-cfg.maxLoss) trip('DAILY_NET_LOSS','fee-adjusted P&L reached the daily loss limit.');
+        else if(state.completed>=cfg.maxTrades) trip('DAILY_TRADE_COUNT','the daily completed-trade limit was reached.');
+        else if(velocity>=cfg.velocityCount) trip('REVENGE_VELOCITY','too many trades inside the rolling window.');
+        else if(drawdown>=cfg.maxDrawdown) trip('PEAK_DRAWDOWN','net P&L drawdown from peak reached the limit.');
+      }
+      function appendRoundTrip(pnl, at = new Date()) {
+        if(lockedUntil>Date.now()) return;
+        state.realized += pnl; state.buy += 100000; state.sell += 100000;
+        state.completed += 1; state.orders += 2; state.tape.push(at.getTime());
+        state.tape = state.tape.slice(-20); render();
+      }
+      $('add-profitable-trade').addEventListener('click', () => appendRoundTrip(450));
+      $('add-loss-trade').addEventListener('click', () => appendRoundTrip(-700));
+      $('add-revenge-burst').addEventListener('click', () => { for(let i=0;i<5 && lockedUntil<=Date.now();i++) appendRoundTrip(-180, new Date(Date.now() - i * 1000)); });
+      $('seed-loss-sample').addEventListener('click', () => { state={...initial,realized:-1900,buy:1000000,sell:1000000,completed:3,orders:6,tape:Array.from({length:3},(_,i)=>Date.now()-i*60000)}; peakNet=0; render(); });
+      $('seed-count-sample').addEventListener('click', () => { state={...initial,realized:900,buy:1200000,sell:1200000,completed:12,orders:24,tape:Array.from({length:12},(_,i)=>Date.now()-i*60000)}; peakNet=0; render(); });
+      $('seed-peak-sample').addEventListener('click', () => { state=structuredClone(initial);state.realized=5000;peakNet=5000;render(); });
+      $('choose-config').addEventListener('click', () => $('config-file').click());
+      $('config-file').addEventListener('change', async e => {
+        const file=e.target.files?.[0]; if(!file)return;
+        try { const c=JSON.parse(await file.text()); Object.assign(cfg,{brokerageRate:Number(c.fees.brokerage_rate),brokerageCap:Number(c.fees.brokerage_cap_per_executed_order_inr),sttSellRate:Number(c.fees.stt_sell_rate),transactionRate:Number(c.fees.transaction_charge_rate),sebiRate:Number(c.fees.sebi_rate_per_crore_inr)/10000000,stampBuyRate:Number(c.fees.stamp_buy_rate),gstRate:Number(c.fees.gst_rate),maxLoss:Number(c.guardrails.max_daily_net_loss_inr),maxTrades:Number(c.guardrails.max_completed_trades_per_day),velocityCount:Number(c.guardrails.max_completed_trades_in_velocity_window),velocityMinutes:Number(c.guardrails.velocity_window_minutes),maxDrawdown:Number(c.guardrails.max_drawdown_from_peak_inr),cooldownSeconds:Number(c.app.cooldown_seconds)}); $('config-state').textContent='Data/config.json loaded'; render(); }
+        catch(err) { $('config-state').textContent='Config error: '+err.message; }
+      });
+      $('reset-simulator').addEventListener('click', () => { if(lockedUntil>Date.now())return; state=structuredClone(initial);peakNet=0;render(); });
+      $('download-audit').addEventListener('click', () => {const cols=['timestamp_local','session_id','rule_id','rule_name','net_pnl_inr','total_charges_inr','completed_trades','trades_in_window','drawdown_inr','cooldown_seconds','action','demo_mode'];const rows=[cols.join(','),...audit.map(r=>cols.map(c=>'"'+String(r[c]).replace(/"/g,'""')+'"').join(','))];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\r\n')],{type:'text/csv'}));a.download='trade_audit.csv';a.click();URL.revokeObjectURL(a.href);});
+      setInterval(() => { $('clock').textContent = new Date().toLocaleTimeString('en-IN'); }, 1000);
+      const scenario=new URLSearchParams(location.search).get('scenario');
+      if(scenario==='loss') $('seed-loss-sample').click();
+      else if(scenario==='trades') $('seed-count-sample').click();
+      else if(scenario==='peak') $('seed-peak-sample').click();
+      else render();
+    })();
+  </script>
+</body>
+</html>
